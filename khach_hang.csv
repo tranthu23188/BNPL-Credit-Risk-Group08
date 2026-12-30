@@ -1,0 +1,6 @@
+Customer_ID,Monthly_Income,Purchase_Amount,Total_Payments,Late_Payments,Current_Debt,Monthly_Debt_Obligation
+KH001,15,3,6,0,1,
+KH002,8,4,6,3,3,
+KH003,20,5,6,1,2,
+KH004,10,2,4,0,0.5,
+KH005,6,3,4,2,2.5,

@@ -1,0 +1,44 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhóm 8 • Đánh giá tín dụng BNPL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4fa;color:#102b4d;font:16px/1.45 Arial,sans-serif}main,header>div{max-width:1280px;margin:auto;padding:20px 36px}header{background:#102e57;color:white}header>div,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}small,.hint{font-size:14px;color:#556983}header small{color:#b8def5;font-weight:bold;letter-spacing:1px}h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:21px}button,input,select{font:inherit;padding:9px 12px;border-radius:6px;border:1px solid #cad7e6;color:#133052;background:white;cursor:pointer}button:hover,button.on{background:#dbeafa;border-color:#84b0e0}button.go{background:#006652;color:white;border-color:#006652}nav{display:flex;gap:8px;flex-wrap:wrap}section{margin:14px 0;background:white;padding:19px 23px;border:1px solid #dbe3ec;border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;margin-top:12px;white-space:nowrap}td,th{text-align:right;padding:10px 14px;border-bottom:1px solid #e6edf4}td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}th{background:#eaf1f9;font-size:14px;color:#355473}tr.pick,tr[data-i]:hover{background:#e5f3ff;cursor:pointer}td:first-child{font-weight:bold}.Thấp{color:#006652}.Cao,.err{color:#ab263a}.Trung{color:#925300}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.stats>div{flex:1;min-width:128px;border-left:3px solid #a7c5df;padding-left:13px}.stats b{display:block;font-size:21px}.why{color:#113e72;font-weight:bold}form{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}label{font-size:14px}input{display:block;width:100%;margin-top:6px}#log{margin-top:8px;font-size:14px;color:#385572}#msg{min-height:1em;margin-top:12px}#plan{background:#f7faff}.hint{margin-top:6px}
+</style>
+<header><div><div><small>BAF713　/　NHÓM 8</small><h1>Đánh giá rủi ro tín dụng BNPL</h1></div><div>Ứng dụng mô phỏng　 •　 Đơn vị tiền tệ theo triệu đồng</div></div></header>
+<main><div class="row"><nav><button class="on" id="score">Kết quả</button><button id="raw">Dữ liệu đầu vào</button><button id="dates">Lịch trả của An và Bình</button></nav>
+<nav><button id="reset">Nạp lại mẫu</button><button id="insert">Thêm hồ sơ</button><button id="save">Xuất CSV</button><button class="go" id="run">Kiểm tra và chấm điểm</button></nav></div>
+<section id="new" hidden><form id="form"></form><p id="msg" class="err" role="alert"></p></section>
+<div id="dashboard"><section><div class="row"><h2 id="title"></h2><small id="sub"></small></div><table id="list"></table><p id="log"></p></section><section id="details"></section>
+<p class="hint">Chỉ dùng dữ liệu giả lập. Hạn mức còn lại chưa qua đối soát lịch trả. Đơn nằm trong hạn mức vẫn cần kiểm tra trước khi quyết định.</p></div>
+<section id="plan" hidden><div class="row"><h2>Đối chiếu theo ngày chốt</h2><select id="day"><option value="2026-03-31">31/03/2026</option><option value="2026-04-02">02/04/2026</option></select></div><table id="case"></table><p class="hint">Mỗi đơn gồm 4 kỳ, mỗi kỳ 0,6 triệu đồng. Kỳ 3 của An đến hạn 29/03 và được trả ngày 02/04. Ngày chốt quyết định những biên nhận nào được tính.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), f=['Customer_ID','Monthly_Income','Purchase_Amount','Total_Payments','Late_Payments','Current_Debt','Monthly_Debt_Obligation'],lab=['Mã KH','Thu nhập tháng','Đơn mới','Kỳ đã trả','Kỳ trễ','Dư nợ','Trả nợ tháng (tùy chọn)'];
+let rows=[],out=[],sel=2,mode='score';
+const get=async url=>(await fetch(url)).json(),send=async a=>(await fetch('/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)})).json();
+const v=x=>x==null||x===''?'—':String(x).replace('.',','),money=x=>x==null?'—':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:6}),pct=x=>x==null?'—':v(x)+'%';
+function table(id,heads,vals){
+ let t=$(id);t.replaceChildren();let top=t.createTHead().insertRow();heads.forEach(h=>{let c=document.createElement('th');c.textContent=h;top.append(c)});
+ let b=t.createTBody(); vals.forEach((r,i)=>{let tr=b.insertRow();if(id==='list'){tr.dataset.i=i;tr.tabIndex=0;tr.onclick=()=>{sel=i;render()};tr.onkeydown=e=>{if(e.key==='Enter')tr.click()};if(i===sel)tr.className='pick'}
+ r.forEach(x=>{let c=tr.insertCell();c.textContent=x;if(['Thấp','Cao','Trung bình'].includes(x)){c.className=x;c.style.fontWeight='bold'}})})
+}
+function render(){
+ ['score','raw','dates'].forEach(id=>$(id).classList.toggle('on',id===mode));$('plan').hidden=mode!=='dates';$('dashboard').hidden=mode==='dates';if(mode==='dates')return;
+ let raw=mode==='raw';$('title').textContent=raw?'Thông tin khách hàng':'Kết quả đánh giá';$('sub').textContent=rows.length+' hồ sơ giả lập. Chọn một dòng để xem chi tiết.';
+ table('list',raw?lab:['Mã KH','Trễ hạn','Dư nợ / thu nhập','Điểm','Rủi ro','Hạn mức còn lại','Đơn mới'],rows.map((a,i)=>{let r=out[i];return raw?f.map(k=>v(a[k])):[a.Customer_ID,pct(r.Late_Payment_Rate),pct(r.Debt_Ratio),v(r.Credit_Score),r.Risk_Tier||'Rà soát',money(r.Available_Limit),r.Check||r.Reason]}));
+ let r=out[sel],a=rows[sel],d=$('details');d.innerHTML='<div class="row"><h2></h2><span class="why"></span></div><div class="stats"></div><p class="math"></p><p class="hint"></p>';
+ d.querySelector('h2').textContent='Chi tiết '+a.Customer_ID;d.querySelector('.why').textContent=r.Reason;
+ for(let [n,x] of [['Thu nhập',money(a.Monthly_Income)],['Đơn mới',money(a.Purchase_Amount)],['Dư nợ',money(a.Current_Debt)],['Đúng hạn',pct(r.Payment_Rate)],['DTI',pct(r.DTI)],['Hạn mức cơ sở',money(r.Base_Limit)],['Còn lại',money(r.Available_Limit)]]){let el=document.createElement('div');el.innerHTML='<small></small><b></b>';el.firstChild.textContent=n;el.lastChild.textContent=x;d.querySelector('.stats').append(el)}
+ if(r.Components)d.querySelector('.math').textContent='Điểm theo lịch sử, dư nợ, đơn mới và thu nhập lần lượt là '+r.Components.map(money).join(' / ')+'. Tổng trước làm tròn là '+money(r.Raw_Score)+' điểm.';
+ d.querySelector('.hint').textContent=(r.DTI==null?'Thiếu nghĩa vụ trả nợ tháng nên chưa tính DTI. ':'DTI dựa trên tổng tiền phải trả trong tháng. ')+'Chỉ số dư nợ trên thu nhập dùng tổng dư nợ tại ngày xét.';
+}
+async function run(){out=await send(rows);mode='score';$('log').textContent='Đã xử lý '+out.length+' hồ sơ. Có '+out.filter(r=>r.Status==='OK').length+' hồ sơ được chấm và '+out.filter(r=>r.Status!=='OK').length+' hồ sơ cần kiểm tra.';render()}
+async function reset(){rows=await get('/sample');sel=2;$('new').hidden=true;await run()}
+$('reset').onclick=reset;$('run').onclick=run;
+for(let t of ['score','raw'])$(t).onclick=()=>{mode=t;render()};
+$('dates').onclick=$('day').onchange=async()=>{mode='dates';render();let p=await get('/plan/'+$('day').value);table('case',['Khách','Dư nợ','Đang quá hạn','Kỳ đã trả','Kỳ từng trễ'],Object.entries(p).map(([k,r])=>[k,money(r.debt/1e6),money(r.overdue/1e6),r.completed,r.late]))}
+$('form').innerHTML=f.map((k,i)=>'<label>'+lab[i]+'<input name="'+k+'" '+(i===6?'':'required')+'></label>').join('')+'<button class="go">Lưu và tính</button>';
+$('insert').onclick=()=>{$('new').hidden=!$('new').hidden;$('msg').textContent=''};
+$('form').onsubmit=async e=>{e.preventDefault();let a=Object.fromEntries(new FormData(e.target));for(let k of f)a[k]=a[k].trim().replace(',','.');let r=(await send([...rows,a])).at(-1);if(r.Status==='INVALID_DATA'){$('msg').textContent=r.Reason;return}sel=rows.length;rows.push(a);$('new').hidden=true;e.target.reset();await run()};
+$('save').onclick=()=>{let fields=[...f,'Status','Payment_Rate','Late_Payment_Rate','Debt_Ratio','DTI','Credit_Score','Risk_Tier','Base_Limit','Available_Limit','Check','Reason'];let csv=[fields,...rows.map((a,i)=>fields.map(k=>({...a,...out[i]})[k]??''))].map(a=>a.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');let l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));l.download='BNPL_ket_qua.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000)};
+reset()
+</script></html>

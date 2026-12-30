@@ -1,0 +1,6 @@
+﻿Customer_ID,Monthly_Income,Purchase_Amount,Total_Payments,Late_Payments,Current_Debt,Monthly_Debt_Obligation,Status,Payment_Rate,Late_Payment_Rate,Debt_Ratio,DTI,Credit_Score,Risk_Tier,Base_Limit,Available_Limit,Check,Reason
+KH001,15,3,6,0,1,,OK,100.00,0.00,6.67,,87,Thấp,7.207500,6.207500,Trong hạn mức,"Từ 75 điểm, không trễ"
+KH002,8,4,6,3,3,,OK,50.00,50.00,37.50,,26,Cao,0.000000,0.000000,Không cấp mới,"Từ 3 kỳ trễ, Tỷ lệ trễ ≥ 40%"
+KH003,20,5,6,1,2,,OK,83.33,16.67,10.00,,78,Trung bình,4.670000,2.670000,Vượt hạn mức,Đã trả trễ dù đạt từ 75 điểm
+KH004,10,2,4,0,0.5,,OK,100.00,0.00,5.00,,85,Thấp,4.775000,4.275000,Trong hạn mức,"Từ 75 điểm, không trễ"
+KH005,6,3,4,2,2.5,,OK,50.00,50.00,41.67,,22,Cao,0.000000,0.000000,Không cấp mới,"Tỷ lệ trễ ≥ 40%, Dư nợ/thu nhập > 40%"

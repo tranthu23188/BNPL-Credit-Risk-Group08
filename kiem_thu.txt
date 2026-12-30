@@ -1,0 +1,35 @@
+test_01_scores (test_bnpl.Rules.test_01_scores) ... ok
+test_02_tiers (test_bnpl.Rules.test_02_tiers) ... ok
+test_03_limits (test_bnpl.Rules.test_03_limits) ... ok
+test_04_half_up (test_bnpl.Rules.test_04_half_up) ... ok
+test_05_zero_income (test_bnpl.Rules.test_05_zero_income) ... ok
+test_06_bad_history (test_bnpl.Rules.test_06_bad_history) ... ok
+test_07_negative (test_bnpl.Rules.test_07_negative) ... ok
+test_08_count (test_bnpl.Rules.test_08_count) ... ok
+test_09_empty_history (test_bnpl.Rules.test_09_empty_history) ... ok
+test_10_all_late (test_bnpl.Rules.test_10_all_late) ... ok
+test_11_boundary_debt (test_bnpl.Rules.test_11_boundary_debt) ... ok
+test_12_boundary_late (test_bnpl.Rules.test_12_boundary_late) ... ok
+test_13_three_late (test_bnpl.Rules.test_13_three_late) ... ok
+test_14_two_late (test_bnpl.Rules.test_14_two_late) ... ok
+test_15_thresholds (test_bnpl.Rules.test_15_thresholds) ... ok
+test_16_missing_dti (test_bnpl.Rules.test_16_missing_dti) ... ok
+test_17_dti (test_bnpl.Rules.test_17_dti) ... ok
+test_18_no_mutation (test_bnpl.Rules.test_18_no_mutation) ... ok
+test_19_duplicate (test_bnpl.Rules.test_19_duplicate) ... ok
+test_20_dates (test_bnpl.Rules.test_20_dates) ... ok
+test_21_cure (test_bnpl.Rules.test_21_cure) ... ok
+test_22_partial (test_bnpl.Rules.test_22_partial) ... ok
+test_23_multi (test_bnpl.Rules.test_23_multi) ... ok
+test_24_excess (test_bnpl.Rules.test_24_excess) ... ok
+test_25_invalid_money (test_bnpl.Rules.test_25_invalid_money) ... ok
+test_26_order (test_bnpl.Rules.test_26_order) ... ok
+test_27_floor (test_bnpl.Rules.test_27_floor) ... ok
+test_28_invalid_dates (test_bnpl.Rules.test_28_invalid_dates) ... ok
+test_29_overdue_block (test_bnpl.Rules.test_29_overdue_block) ... ok
+test_30_bad_id (test_bnpl.Rules.test_30_bad_id) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.008s
+
+OK
